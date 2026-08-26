@@ -1,11 +1,13 @@
 # style-redaction-agent
 
-Une règle de rédaction en français pour agent personnel permanent. Elle marche sur **Hermes Agent**
-et sur **OpenClaw**, et elle suit le standard [agentskills.io](https://agentskills.io/specification).
+Une règle de rédaction pour agent personnel permanent, en français ou en anglais. Elle marche sur
+**Hermes Agent** et sur **OpenClaw**, et elle suit le standard
+[agentskills.io](https://agentskills.io/specification).
 
 Le but : que ce que tu écris ne se lise pas comme du texte de machine. Pas de tiret cadratin, pas de
 point-virgule, pas de rythme ternaire, pas de « ce n'est pas X, c'est Y », pas de vocabulaire
-passe-partout. Un contrôle mécanique va avec, il attrape ce qui reste.
+passe-partout. Côté anglais, pas d'em dash, pas de `delve`, pas de `seamless`, pas de *it's not just
+X, it's Y*. Un contrôle mécanique va avec, il attrape ce qui reste.
 
 ## Installation
 
@@ -50,20 +52,43 @@ Aussi sur les demandes directes : « relis mon texte », « ça fait trop IA »,
 À charger **avant** d'écrire. Repasser un texte après coup marche mal, les tournures générées
 s'incrustent dans la structure et pas seulement dans les mots.
 
-Ça ne s'applique pas au code, ni aux noms de variables.
+## La langue se décide zone par zone
+
+Une doc en français ne veut pas dire des constantes en français, et c'est là que ce genre de règle
+dérape. Le skill lit un `.style-redaction.yml` à la racine du dépôt, ou le même bloc posé sous un
+marqueur `<!-- style-redaction -->` dans le fichier de contexte du projet, celui que ton agent
+charge à chaque session :
+
+```yaml
+prose: fr          # doc, README, rapport, note, mail
+code: en           # fonctions, variables, constantes, noms de fichiers
+commentaires: en
+interface: fr      # libellés affichés, messages d'erreur, logs
+git: en            # commits, branches, titres de PR
+fautes: oui        # fautes volontaires dans la prose
+```
+
+Sans rien de déclaré, l'agent regarde le dépôt et te propose sa lecture en une question. Et quoi
+qu'il y ait dans la config, le code déjà écrit gagne : on ne renomme pas un symbole pour changer sa
+langue.
+
+Le ton et les marqueurs ne valent que pour la prose. Pas pour les noms de variables.
 
 ## Le script, utilisable seul
 
 ```bash
 bash scripts/verif-style.sh <fichier|repertoire>
-bash scripts/verif-style.sh --strict <fichier>   # sortie 1 s'il reste une alerte
+bash scripts/verif-style.sh --strict <fichier>     # sortie 1 s'il reste une alerte
+bash scripts/verif-style.sh --langue en docs/      # force l'anglais
 ```
 
 Il compte les cadratins, les points-virgules, les virgules d'Oxford, le vocabulaire de remplissage et
-les participes présents décoratifs. Bash seul, aucune dépendance, aucun serveur MCP.
+les participes présents décoratifs. Sans `--langue`, il lit la config du projet, et à défaut il
+devine fichier par fichier en comptant les mots outils. Bash seul, aucune dépendance, aucun serveur
+MCP.
 
 Il ne juge ni le rythme des phrases, ni le rythme ternaire, ni le ton. Ça, c'est la lecture, et le
-`SKILL.md` donne les quatre questions à se poser.
+`SKILL.md` donne les cinq questions à se poser.
 
 ## Ce qu'il ne fait pas
 
